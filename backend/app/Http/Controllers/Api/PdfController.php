@@ -8,23 +8,25 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
 class PdfController extends Controller
 {
-    public function preview(Book $book): Response
+    public function preview(Book $book): BinaryFileResponse
     {
         abort_unless($book->is_published && $book->preview_pdf_path, JsonResponse::HTTP_NOT_FOUND);
 
         return $this->streamPdf($book->preview_pdf_path, "{$book->slug}-preview.pdf");
     }
 
-    public function readerFile(Book $book): Response
+    public function readerFile(Book $book): BinaryFileResponse
     {
         abort_unless($book->pdf_path, JsonResponse::HTTP_NOT_FOUND);
 
         return $this->streamPdf($book->pdf_path, "{$book->slug}.pdf");
     }
 
-    private function streamPdf(string $relativePath, string $downloadName): Response
+    private function streamPdf(string $relativePath, string $downloadName): BinaryFileResponse
     {
         abort_unless(Storage::disk('private')->exists($relativePath), JsonResponse::HTTP_NOT_FOUND);
 

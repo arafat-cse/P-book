@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { AdminService } from '../core/services/admin.service';
@@ -11,37 +11,14 @@ import { Book } from '../core/types/models';
   imports: [CommonModule, FormsModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <section class="section-split admin-books">
+    <section class="admin-books-full">
       <div class="panel">
-        <p class="eyebrow">Book Management</p>
-        <h2>{{ editingBook() ? 'Edit book' : 'Add a new book' }}</h2>
-
-        <form class="form-grid" (ngSubmit)="saveBook()">
-          <label><span>Title</span><input [(ngModel)]="form.title" name="title" required /></label>
-          <label><span>Author</span><input [(ngModel)]="form.author" name="author" /></label>
-          <label><span>Price</span><input [(ngModel)]="form.price" name="price" type="number" min="0" step="0.01" required /></label>
-          <label><span>Preview Pages</span><input [(ngModel)]="form.preview_page_count" name="preview_page_count" type="number" min="1" max="20" required /></label>
-          <label class="full"><span>Short Description</span><textarea [(ngModel)]="form.short_description" name="short_description" rows="3" required></textarea></label>
-          <label class="full"><span>Description</span><textarea [(ngModel)]="form.description" name="description" rows="6" required></textarea></label>
-          <label><span>Cover Image</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.svg" (change)="handleFile($event, 'cover')" /></label>
-          <label><span>PDF File</span><input type="file" accept=".pdf" (change)="handleFile($event, 'pdf')" /></label>
-          <label class="checkbox"><input [(ngModel)]="form.is_featured" name="is_featured" type="checkbox" /> Featured</label>
-          <label class="checkbox"><input [(ngModel)]="form.is_published" name="is_published" type="checkbox" /> Published</label>
-          <div class="inline-actions">
-            <ui5-button design="Emphasized" type="Submit">{{ editingBook() ? 'Update Book' : 'Create Book' }}</ui5-button>
-            @if (editingBook()) {
-              <ui5-button design="Transparent" type="Button" (click)="resetForm()">Cancel</ui5-button>
-            }
-          </div>
-        </form>
-      </div>
-
-      <div class="panel">
-        <div class="section-head compact">
+        <div class="section-head">
           <div>
             <p class="eyebrow">Catalog</p>
             <h2>Existing books</h2>
           </div>
+          <ui5-button design="Emphasized" (click)="openAddDialog()">Add New Book</ui5-button>
         </div>
 
         <div class="list-grid">
@@ -53,6 +30,9 @@ import { Book } from '../core/types/models';
               </div>
               <div class="mini-actions">
                 <button type="button" class="link-chip" (click)="editBook(book)">Edit</button>
+                <button type="button" class="link-chip" [class.danger]="book.is_published" (click)="toggleActive(book)">
+                  {{ book.is_published ? 'Set Inactive' : 'Set Active' }}
+                </button>
                 <button type="button" class="link-chip danger" (click)="deleteBook(book.slug)">Delete</button>
               </div>
             </article>
@@ -60,9 +40,66 @@ import { Book } from '../core/types/models';
         </div>
       </div>
     </section>
+
+    <dialog #bookDialog class="panel dialog-panel">
+      <div class="dialog-header">
+        <h2>{{ editingBook() ? 'Edit book' : 'Add a new book' }}</h2>
+        <button type="button" class="icon-btn" (click)="closeDialog()">✕</button>
+      </div>
+      <form class="form-grid" (ngSubmit)="saveBook()">
+        <label><span>Title</span><input [(ngModel)]="form.title" name="title" required /></label>
+        <label><span>Author</span><input [(ngModel)]="form.author" name="author" /></label>
+        <label><span>Price</span><input [(ngModel)]="form.price" name="price" type="number" min="0" step="0.01" required /></label>
+        <label><span>Preview Pages</span><input [(ngModel)]="form.preview_page_count" name="preview_page_count" type="number" min="1" max="20" required /></label>
+        <label class="full"><span>Short Description</span><textarea [(ngModel)]="form.short_description" name="short_description" rows="3" required></textarea></label>
+        <label class="full"><span>Description</span><textarea [(ngModel)]="form.description" name="description" rows="6" required></textarea></label>
+        <label><span>Cover Image</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.svg" (change)="handleFile($event, 'cover')" /></label>
+        <label><span>PDF File</span><input type="file" accept=".pdf" (change)="handleFile($event, 'pdf')" /></label>
+        <label class="checkbox"><input [(ngModel)]="form.is_featured" name="is_featured" type="checkbox" /> Featured</label>
+        <label class="checkbox"><input [(ngModel)]="form.is_published" name="is_published" type="checkbox" /> Published</label>
+        <div class="inline-actions">
+          <ui5-button design="Emphasized" type="Submit">{{ editingBook() ? 'Update Book' : 'Create Book' }}</ui5-button>
+          <ui5-button design="Transparent" type="Button" (click)="closeDialog()">Cancel</ui5-button>
+        </div>
+      </form>
+    </dialog>
   `,
+  styles: `
+    .admin-books-full {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .dialog-panel {
+      width: min(90vw, 600px);
+      padding: 2rem;
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      background: #fff;
+      box-shadow: var(--shadow-strong);
+    }
+    .dialog-panel::backdrop {
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+    }
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .dialog-header h2 { margin: 0; }
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+  `
 })
 export class AdminBooksPageComponent {
+  @ViewChild('bookDialog') bookDialog!: ElementRef<HTMLDialogElement>;
+
   private readonly adminService = inject(AdminService);
   private readonly uiService = inject(UiService);
 
@@ -128,7 +165,7 @@ export class AdminBooksPageComponent {
     request.subscribe({
       next: (response) => {
         this.uiService.toast(response.message, 'success');
-        this.resetForm();
+        this.closeDialog();
         this.loadBooks();
       },
       error: (error) => this.uiService.toast(error.error?.message || 'Unable to save book.', 'error'),
@@ -145,6 +182,7 @@ export class AdminBooksPageComponent {
     this.form.preview_page_count = book.preview_page_count;
     this.form.is_featured = !!book.is_featured;
     this.form.is_published = book.is_published !== false;
+    this.bookDialog.nativeElement.showModal();
   }
 
   protected deleteBook(slug: string): void {
@@ -155,6 +193,28 @@ export class AdminBooksPageComponent {
       },
       error: (error) => this.uiService.toast(error.error?.message || 'Unable to delete book.', 'error'),
     });
+  }
+
+  protected toggleActive(book: Book): void {
+    const payload = new FormData();
+    payload.append('is_published', book.is_published ? '0' : '1');
+    this.adminService.updateBook(book.slug, payload).subscribe({
+      next: (response) => {
+        this.uiService.toast(book.is_published ? 'Book set to inactive' : 'Book set to active', 'success');
+        this.loadBooks();
+      },
+      error: (error) => this.uiService.toast('Unable to update book status', 'error')
+    });
+  }
+
+  protected openAddDialog(): void {
+    this.resetForm();
+    this.bookDialog.nativeElement.showModal();
+  }
+
+  protected closeDialog(): void {
+    this.bookDialog.nativeElement.close();
+    this.resetForm();
   }
 
   protected resetForm(): void {

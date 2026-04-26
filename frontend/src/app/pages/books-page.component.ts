@@ -33,6 +33,23 @@ import { BookCardComponent } from '../shared/components/book-card.component';
       </div>
     </section>
   `,
+  styles: `
+    :host {
+      display: grid;
+      gap: 2rem;
+    }
+    
+    .filter-panel {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  `
 })
 export class BooksPageComponent {
   private readonly platformService = inject(PlatformService);

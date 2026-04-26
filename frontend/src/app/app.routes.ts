@@ -39,28 +39,33 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     canActivate: [authGuard],
-    loadComponent: () => import('./layouts/dashboard-layout.component').then((m) => m.DashboardLayoutComponent),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'my-books' },
       {
-        path: 'my-books',
-        loadComponent: () => import('./pages/dashboard-my-books-page.component').then((m) => m.DashboardMyBooksPageComponent),
-      },
-      {
-        path: 'all-books',
-        loadComponent: () => import('./pages/dashboard-all-books-page.component').then((m) => m.DashboardAllBooksPageComponent),
-      },
-      {
-        path: 'notes',
-        loadComponent: () => import('./pages/dashboard-notes-page.component').then((m) => m.DashboardNotesPageComponent),
-      },
-      {
-        path: 'profile',
-        loadComponent: () => import('./pages/profile-page.component').then((m) => m.ProfilePageComponent),
-      },
-      {
-        path: 'books/:slug/payment',
-        loadComponent: () => import('./pages/payment-page.component').then((m) => m.PaymentPageComponent),
+        path: '',
+        loadComponent: () => import('./layouts/dashboard-layout.component').then((m) => m.DashboardLayoutComponent),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'my-books' },
+          {
+            path: 'my-books',
+            loadComponent: () => import('./pages/dashboard-my-books-page.component').then((m) => m.DashboardMyBooksPageComponent),
+          },
+          {
+            path: 'all-books',
+            loadComponent: () => import('./pages/dashboard-all-books-page.component').then((m) => m.DashboardAllBooksPageComponent),
+          },
+          {
+            path: 'notes',
+            loadComponent: () => import('./pages/dashboard-notes-page.component').then((m) => m.DashboardNotesPageComponent),
+          },
+          {
+            path: 'profile',
+            loadComponent: () => import('./pages/profile-page.component').then((m) => m.ProfilePageComponent),
+          },
+          {
+            path: 'books/:slug/payment',
+            loadComponent: () => import('./pages/payment-page.component').then((m) => m.PaymentPageComponent),
+          },
+        ],
       },
       {
         path: 'books/:slug/read',
@@ -90,6 +95,10 @@ export const routes: Routes = [
       {
         path: 'payments',
         loadComponent: () => import('./pages/admin-payments-page.component').then((m) => m.AdminPaymentsPageComponent),
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./pages/admin-users-page.component').then((m) => m.AdminUsersPageComponent),
       },
     ],
   },

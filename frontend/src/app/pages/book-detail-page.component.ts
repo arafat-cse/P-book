@@ -44,7 +44,9 @@ import { Book } from '../core/types/models';
             </div>
           </div>
 
-          @if (previewSrc()) {
+          @if (!isAuthenticated()) {
+            <p class="section-text">Please log in to read the free preview.</p>
+          } @else if (previewSrc()) {
             <div class="preview-shell" (contextmenu)="$event.preventDefault()">
               <ngx-extended-pdf-viewer
                 [src]="previewSrc()!"
@@ -79,6 +81,7 @@ export class BookDetailPageComponent {
   protected readonly owned = signal(false);
   protected readonly previewSrc = signal<string | null>(null);
   protected readonly primaryLabel = signal('Login to Purchase');
+  protected readonly isAuthenticated = this.authService.isAuthenticated;
 
   constructor() {
     const slug = this.route.snapshot.paramMap.get('slug')!;
@@ -88,9 +91,9 @@ export class BookDetailPageComponent {
       this.updateLabel();
     });
 
-    this.platformService.previewBlob(slug).subscribe((blob) => this.setPreviewBlob(blob));
+    if (this.isAuthenticated()) {
+      this.platformService.previewBlob(slug).subscribe((blob) => this.setPreviewBlob(blob));
 
-    if (this.authService.isAuthenticated()) {
       this.platformService.myBooks().subscribe((response) => {
         this.owned.set(response.books.some((book) => book.slug === slug));
         this.updateLabel();
@@ -99,7 +102,7 @@ export class BookDetailPageComponent {
   }
 
   protected primaryAction(book: Book): void {
-    if (!this.authService.isAuthenticated()) {
+    if (!this.isAuthenticated()) {
       this.router.navigate(['/auth'], { queryParams: { redirect: `/books/${book.slug}` } });
       return;
     }
@@ -108,7 +111,7 @@ export class BookDetailPageComponent {
   }
 
   private updateLabel(): void {
-    if (!this.authService.isAuthenticated()) {
+    if (!this.isAuthenticated()) {
       this.primaryLabel.set('Login to Purchase');
       return;
     }

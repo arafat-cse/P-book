@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\AdminBookController;
 use App\Http\Controllers\Api\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\Admin\AdminPaymentController;
+use App\Http\Controllers\Api\Admin\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\ContactController;
@@ -18,7 +19,6 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/home', [PublicBookController::class, 'home']);
     Route::get('/books', [PublicBookController::class, 'index']);
     Route::get('/books/{book}', [PublicBookController::class, 'show']);
-    Route::get('/books/{book}/preview', [PdfController::class, 'preview'])->name('books.preview');
     Route::post('/contact', [ContactController::class, 'store']);
 
     Route::post('/register', [AuthController::class, 'register']);
@@ -32,6 +32,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/dashboard', [UserLibraryController::class, 'dashboard']);
         Route::get('/my-books', [UserLibraryController::class, 'myBooks']);
         Route::get('/library/books', [UserLibraryController::class, 'allBooks']);
+        Route::get('/books/{book}/preview', [PdfController::class, 'preview'])->name('books.preview');
         Route::get('/books/{book}/reader', [UserLibraryController::class, 'reader'])->middleware('book.access');
         Route::get('/books/{book}/file', [PdfController::class, 'readerFile'])->middleware('book.access')->name('books.reader.file');
         Route::post('/books/{book}/payments', [PaymentController::class, 'store']);
@@ -55,6 +56,10 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/payments', [AdminPaymentController::class, 'index']);
             Route::patch('/payments/{payment}/approve', [AdminPaymentController::class, 'approve']);
             Route::patch('/payments/{payment}/reject', [AdminPaymentController::class, 'reject']);
+
+            Route::get('/users', [AdminUserController::class, 'index']);
+            Route::get('/users/{user}/accesses', [AdminUserController::class, 'userAccesses']);
+            Route::patch('/users/accesses/{access}', [AdminUserController::class, 'toggleAccess']);
         });
     });
 });

@@ -15,13 +15,18 @@ import { Bookmark, Book, Note } from '../core/types/models';
   template: `
     @if (book(); as currentBook) {
       <section class="reader-shell" (contextmenu)="$event.preventDefault()">
-        <div class="reader-main panel">
+        <div class="reader-main">
           <div class="reader-bar">
-            <div>
-              <p class="eyebrow">Protected Reader</p>
-              <h2>{{ currentBook.title }}</h2>
+            <div class="reader-bar-left">
+              <button class="icon-btn" (click)="goBack()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div>
+                <p class="eyebrow">Protected Reader</p>
+                <h2>{{ currentBook.title }}</h2>
+              </div>
             </div>
-            <span class="status-chip">Watermark: {{ watermark() }}</span>
+            <span class="status-chip dark">Watermark: {{ watermark() }}</span>
           </div>
 
           @if (pdfSrc()) {
@@ -30,7 +35,7 @@ import { Bookmark, Book, Note } from '../core/types/models';
               <ngx-extended-pdf-viewer
                 [src]="pdfSrc()!"
                 [page]="currentPage()"
-                [height]="'76vh'"
+                [height]="'100%'"
                 [showDownloadButton]="false"
                 [showPrintButton]="false"
                 [showOpenFileButton]="false"
@@ -39,12 +44,13 @@ import { Bookmark, Book, Note } from '../core/types/models';
                 [showRotateButton]="false"
                 [showPresentationModeButton]="false"
                 (pageChange)="currentPage.set($event || 1)"
+                theme="dark"
               />
             </div>
           }
         </div>
 
-        <div class="reader-sidebar panel">
+        <div class="reader-sidebar">
           <div class="reader-sidebar-section">
             <p class="eyebrow">Page</p>
             <h3>{{ currentPage() }}</h3>
@@ -159,6 +165,10 @@ export class ReaderPageComponent {
       queryParams: { page },
       queryParamsHandling: 'merge',
     });
+  }
+
+  protected goBack(): void {
+    this.router.navigateByUrl('/dashboard/my-books');
   }
 
   private setReaderBlob(blob: Blob): void {

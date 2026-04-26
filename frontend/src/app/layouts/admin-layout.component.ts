@@ -37,6 +37,7 @@ export class AdminLayoutComponent {
     { label: 'Dashboard', path: '/admin/dashboard' },
     { label: 'Books', path: '/admin/books' },
     { label: 'Payments', path: '/admin/payments' },
+    { label: 'Users', path: '/admin/users' },
   ];
 
   protected logout(): void {

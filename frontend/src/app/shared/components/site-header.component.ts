@@ -37,18 +37,24 @@ import { AuthService } from '../../core/services/auth.service';
     </header>
   `,
   styles: `
-    .site-header {
+    :host {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 50;
+      display: block;
+    }
+
+    .site-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-      background: rgba(248, 250, 252, 0.88);
-      backdrop-filter: blur(18px);
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
     }
 
     .brand {

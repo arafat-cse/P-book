@@ -24,12 +24,18 @@ import { BookCardComponent } from '../shared/components/book-card.component';
 
       <div class="hero-stats">
         <div class="stat-card">
-          <strong>{{ stats().books }}</strong>
-          <span>Published Books</span>
+          <div class="stat-icon">📚</div>
+          <div>
+            <strong>{{ stats().books }}</strong>
+            <span>Published Books</span>
+          </div>
         </div>
         <div class="stat-card">
-          <strong>{{ stats().readers }}</strong>
-          <span>Readers Seeded</span>
+          <div class="stat-icon">👥</div>
+          <div>
+            <strong>{{ stats().readers }}</strong>
+            <span>Active Readers</span>
+          </div>
         </div>
       </div>
     </section>

@@ -34,14 +34,15 @@ import { Book } from '../../core/types/models';
       </div>
 
       <div class="book-footer">
-        <strong>{{ book().price === 0 ? 'Free' : ('$' + book().price.toFixed(2)) }}</strong>
-        <ui5-button design="Emphasized" [routerLink]="resolvedRoute()">{{ actionLabel() }}</ui5-button>
+        <strong class="price">{{ book().price === 0 ? 'Free' : ('$' + book().price.toFixed(2)) }}</strong>
+        <a class="action-btn" [routerLink]="resolvedRoute()">{{ actionLabel() }}</a>
       </div>
     </article>
   `,
   styles: `
     .book-card {
-      display: grid;
+      display: flex;
+      flex-direction: column;
       height: 100%;
       overflow: hidden;
       border-radius: 1.6rem;
@@ -58,9 +59,11 @@ import { Book } from '../../core/types/models';
     }
 
     .cover-wrap {
-      aspect-ratio: 4 / 5;
+      height: 200px;
+      flex-shrink: 0;
       background: radial-gradient(circle at top, rgba(255, 255, 255, 0.7), transparent 28%),
         linear-gradient(180deg, #f8fafc, #dbe7e6);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
     }
 
     img,
@@ -140,6 +143,35 @@ import { Book } from '../../core/types/models';
       gap: 1rem;
       margin-top: auto;
       border-top: 1px solid rgba(148, 163, 184, 0.12);
+      padding-top: 1.2rem;
+    }
+
+    .price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 1.1rem;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: white;
+      text-decoration: none;
+      border-radius: 0.8rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25);
+      transition: transform 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(15, 118, 110, 0.35);
     }
   `,
 })

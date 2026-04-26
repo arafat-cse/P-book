@@ -31,7 +31,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       border-radius: 1.5rem;
       background: #0f172a;
       color: #e2e8f0;
-      min-height: 100%;
+      position: sticky;
+      top: 1.5rem;
     }
 
     .sidebar-head {
